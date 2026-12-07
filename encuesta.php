@@ -9,7 +9,7 @@ if (!isset($_SESSION["usuario"])) {
 
 $mensaje = "";
 $error = "";
-
+// Hubo un error aqui antes
 // Lista de aplicaciones disponibles
 $aplicaciones = array(
     "WhatsApp",
