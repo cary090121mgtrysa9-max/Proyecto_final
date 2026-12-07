@@ -171,7 +171,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             return;
         }
 
-        // Verificar que se haya seleccionado al menos una app hehe
+        // Verificar que se haya seleccionado al menos una app jeje
         const seleccionadas = document.querySelectorAll(
             'input[name="aplicacion[]"]:checked'
         );
