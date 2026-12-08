@@ -4,19 +4,11 @@ $bd = "encuesta_movil";
 $user = "root";
 $pass = "";
 
-try {
-    $conex = new PDO(
-        "mysql:host=$server;dbname=$bd;charset=utf8mb4",
-        $user,
-        $pass
-    );
+$conexion = new mysqli($server, $user, $pass, $bd);
 
-    $conex->setAttribute(
-        PDO::ATTR_ERRMODE,
-        PDO::ERRMODE_EXCEPTION
-    );
-
-} catch (PDOException $e) {
-    exit("Error al conectar con la base de datos.");
+if ($conexion->connect_error) {
+    die("Error al conectar con la base de datos.");
 }
+
+$conexion->set_charset("utf8mb4");
 ?>

@@ -1,80 +1,119 @@
+
 <?php
+session_start();
 require_once("conexion.php");
 
-$sql = "SELECT * FROM aplicaciones
-        WHERE nombre IN ('Instagram', 'TikTok', 'Facebook', 'X', 'Telegram', 'Twitch', 'WhatsApp', 'Threads', 'Snapchat', 'LinkedIn')";//obtener las aplicaciones que se van a mostrar
+if (!isset($_SESSION["usuario"])) {
+    header("Location: index.php");
+    exit();
+}
+
+$sql = "SELECT id_aplicacion, nombre FROM aplicaciones
+        WHERE nombre IN ('Instagram', 'TikTok', 'Facebook', 'X', 'Telegram', 'Twitch', 'WhatsApp', 'Threads', 'Snapchat', 'LinkedIn')";
+
 $resultado = $conexion->query($sql);
+
+if (!$resultado) {
+    die("Error al consultar las aplicaciones.");
+}
+
+$aplicaciones = array();
+
+while ($fila = $resultado->fetch_assoc()) {
+    $aplicaciones[] = $fila;
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Encuesta sobre el uso del celular</title>
-    <link rel="stylesheet" href="estilo.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta de uso móvil</title>
 </head>
 <body>
 
 <header>
-    <h1>Encuesta sobre el uso del celular</h1>
-    <p>Registro de información sobre el uso de aplicaciones móviles</p>
+    <h1>Encuesta sobre el uso de dispositivos móviles</h1>
+
+    <nav>
+        <a href="dashboard.php">Inicio</a>
+        <a href="encuesta.php">Encuesta</a>
+        <a href="logout.php">Cerrar sesión</a>
+    </nav>
 </header>
 
 <main>
+
+    <h2>Datos personales</h2>
+
+    <p>
+        Hola, <?php echo htmlspecialchars($_SESSION["nombre"]); ?>.
+        Contesta las siguientes preguntas.
+    </p>
+
     <form action="guardar_encuesta.php" method="POST">
 
-        <h2>Datos personales</h2>
+        <fieldset>
+            <legend>Información general</legend>
 
-        <label>Edad:</label>
-        <input type="number" name="edad" min="1" max="100" required>
+            <label>Edad:</label>
+            <input type="number" name="edad" min="1" max="100" required>
 
-        <label>Sexo:</label>
-        <select name="sexo" required>
-            <option value="">Selecciona una opción</option>
-            <option value="Masculino">Masculino</option>
-            <option value="Femenino">Femenino</option>
-        </select>
+            <br><br>
 
-        <label>Escolaridad:</label>
-        <select name="escolaridad" required>
-            <option value="">Selecciona tu escolaridad</option>
-            <option value="Sin estudios">Sin estudios</option>
-            <option value="Primaria">Primaria</option>
-            <option value="Secundaria">Secundaria</option>
-            <option value="Preparatoria">Preparatoria</option>
-            <option value="Licenciatura">Licenciatura</option>
-        </select>
+            <label>Sexo:</label>
+            <select name="sexo" required>
+                <option value="">Selecciona una opción</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+            </select>
 
-        <h2>Horas de uso por aplicación</h2>
-        <p>Escribe cuántas horas utilizas cada aplicación al día.</p>
+            <br><br>
 
-        <?php
-        while ($aplicacion = $resultado->fetch_assoc()) {
-        ?>
+            <label>Escolaridad:</label>
+            <select name="escolaridad" required>
+                <option value="">Selecciona tu escolaridad</option>
+                <option value="Sin estudios">Sin estudios</option>
+                <option value="Primaria">Primaria</option>
+                <option value="Secundaria">Secundaria</option>
+                <option value="Preparatoria">Preparatoria</option>
+                <option value="Licenciatura">Licenciatura</option>
+            </select>
+        </fieldset>
 
-            <div class="aplicacion">
+        <fieldset>
+            <legend>Horas de uso por aplicación</legend>
+
+            <p>Escribe cuántas horas al día utilizas cada aplicación. Si no la utilizas, escribe 0.</p>
+
+            <?php foreach ($aplicaciones as $app) { ?>
+
                 <label>
-                    <?php echo htmlspecialchars($aplicacion["nombre"]); ?>
+                    <?php echo htmlspecialchars($app["nombre"]); ?>:
                 </label>
 
                 <input type="number"
-                name="horas[<?php echo $aplicacion['id_aplicacion']; ?>]"
-                min="0" max="24" step="0.5"
-                placeholder="Horas"
-                required>
-            </div>
+                       name="horas[<?php echo $app["id_aplicacion"]; ?>]"
+                       min="0" max="24" step="0.5"
+                       placeholder="Horas"
+                       required>
 
-        <?php
-        }
-        ?>
+                <br><br>
+
+            <?php } ?>
+
+        </fieldset>
 
         <button type="submit">Enviar encuesta</button>
 
     </form>
+
 </main>
 
 <footer>
-    <p>Proyecto escolar - Uso de dispositivos móviles</p>
+    <p>Proyecto final - Especialidad de Programación</p>
+    <p>Encuesta sobre el uso de dispositivos móviles</p>
 </footer>
 
 </body>
