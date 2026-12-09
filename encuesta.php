@@ -3,13 +3,13 @@
 session_start();
 require_once("conexion.php");
 
-// Verificar que el usuario haya iniciado sesión
-if (!isset($_SESSION["usuario"])) {
+// Permitir solamente encuestados
+if (!isset($_SESSION["id_usuario"]) || $_SESSION["rol"] != "encuestado") {
     header("Location: index.php");
     exit();
 }
 
-// Obtener las aplicaciones registradas
+// Consultar las aplicaciones registradas
 $sql = "SELECT id_app, nombre_app FROM aplicaciones ORDER BY nombre_app";
 $resultado = $conexion->query($sql);
 ?>
@@ -20,46 +20,55 @@ $resultado = $conexion->query($sql);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Encuesta sobre el uso del celular</title>
+    <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="encuesta.css">
 </head>
 <body>
 
-    <div class="contenedor">
-
+    <header>
         <h1>Encuesta sobre el uso del celular</h1>
+
+        <nav>
+            <a href="dashboard.php">Inicio</a>
+            <a href="encuesta.php">Encuesta</a>
+            <a href="cerrar.php">Cerrar sesión</a>
+        </nav>
+    </header>
+
+    <div class="contenedor">
 
         <p>Responde las siguientes preguntas sobre el uso que le das a tu celular.</p>
 
-        <form action="guardar_encuesta.php" method="POST">
+        <?php if ($resultado && $resultado->num_rows > 0) { ?>
 
-            <h2>Datos personales</h2>
+            <form action="guardar_encuesta.php" method="POST">
 
-            <label>Edad:</label>
-            <input type="number" name="edad" min="1" max="100" required>
+                <h2>Datos personales</h2>
 
-            <label>Sexo:</label>
-            <select name="sexo" required>
-                <option value="">Selecciona una opción</option>
-                <option value="Masculino">Masculino</option>
-                <option value="Femenino">Femenino</option>
-                <option value="Otro">Otro</option>
-                <option value="Prefiero no decirlo">Prefiero no decirlo</option>
-            </select>
+                <label>Edad:</label>
+                <input type="number" name="edad" min="1" max="100" required>
 
-            <label>Escolaridad:</label>
-            <select name="escolaridad" required>
-                <option value="">Selecciona una opción</option>
-                <option value="Secundaria">Secundaria</option>
-                <option value="Preparatoria">Preparatoria</option>
-                <option value="Universidad">Universidad</option>
-                <option value="Otro">Otro</option>
-            </select>
+                <label>Sexo:</label>
+                <select name="sexo" required>
+                    <option value="">Selecciona una opción</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Femenino">Femenino</option>
+                    <option value="Otro">Otro</option>
+                    <option value="Prefiero no decirlo">Prefiero no decirlo</option>
+                </select>
 
-            <h2>Uso de aplicaciones</h2>
+                <label>Escolaridad:</label>
+                <select name="escolaridad" required>
+                    <option value="">Selecciona una opción</option>
+                    <option value="Secundaria">Secundaria</option>
+                    <option value="Preparatoria">Preparatoria</option>
+                    <option value="Universidad">Universidad</option>
+                    <option value="Otro">Otro</option>
+                </select>
 
-            <p>Indica cuántas horas utilizas cada aplicación al día. Puedes escribir 0 si no la utilizas.</p>
+                <h2>Uso de aplicaciones</h2>
 
-            <?php if ($resultado && $resultado->num_rows > 0) { ?>
+                <p>Indica cuántas horas utilizas cada aplicación al día. Puedes escribir 0 si no la utilizas.</p>
 
                 <?php while ($app = $resultado->fetch_assoc()) { ?>
 
@@ -83,23 +92,19 @@ $resultado = $conexion->query($sql);
 
                 <?php } ?>
 
-            <?php } else { ?>
+                <button type="submit">Enviar encuesta</button>
 
-                <p>No hay aplicaciones registradas.</p>
+            </form>
 
-            <?php } ?>
+        <?php } else { ?>
 
-            <button type="submit">Enviar encuesta</button>
+            <p>No hay aplicaciones registradas en el sistema.</p>
 
-        </form>
+        <?php } ?>
 
         <br>
 
         <a href="dashboard.php">Regresar al inicio</a>
-
-        <br>
-
-        <a href="cerrar.php">Cerrar sesión</a>
 
     </div>
 

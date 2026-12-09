@@ -1,5 +1,6 @@
 
 <?php
+
 session_start();
 require_once("conexion.php");
 
@@ -34,8 +35,13 @@ $totalEncuestas = $conexion->query(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>Panel principal</title>
     <link rel="stylesheet" href="dashboard.css">
+=======
+    <link rel="stylesheet" href="style.css">
+    <title>Dashboard - Encuesta Móvil</title>
+>>>>>>> origin/main
 </head>
 <body>
 
