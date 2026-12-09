@@ -1,5 +1,12 @@
 
 <?php
+session_start();
+
+// Permitir solamente administradores
+if (!isset($_SESSION["usuario"]) || $_SESSION["rol"] != "admin") {
+    header("Location: index.php");
+    exit();
+}
 require_once "conexion.php";
 
 $nombre = "Administrador";

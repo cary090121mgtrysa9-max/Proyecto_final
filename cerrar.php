@@ -1,12 +1,13 @@
 <?php
-//inicia sesion
 session_start();
 
-$_SESSION = [];
+// Eliminar las variables de sesión
+session_unset();
 
-//cierra sesion
+// Destruir la sesión
 session_destroy();
 
+// Regresar al inicio de sesión
 header("Location: index.php");
-exit;
+exit();
 ?>

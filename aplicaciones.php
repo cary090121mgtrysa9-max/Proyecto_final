@@ -1,13 +1,12 @@
 // holaaa
 <?php
 session_start();
-require_once 'conexion.php';
 
-// Solo administradores
-if (!isset($_SESSION['usuario_id']) || ($_SESSION['rol'] ?? '') !== 'administrador') {
-    header('Location: index.php');
-    exit;
+if (!isset($_SESSION["usuario"]) || $_SESSION["rol"] != "admin") {
+    header("Location: index.php");
+    exit();
 }
+
 
 $mensaje = $_SESSION['mensaje_exito'] ?? '';
 $error   = $_SESSION['mensaje_error'] ?? '';
