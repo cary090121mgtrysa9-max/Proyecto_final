@@ -2,49 +2,59 @@
 <?php
 session_start();
 
-require_once "conexion.php";
+require_once("conexion.php");
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-    $user = $_POST['nombreUsuario'] ?? '';
-    $clave = $_POST['clave'] ?? '';
+// Recibir los datos del formulario
+$usuario = $_POST["nombreUsuario"] ?? "";
+$password = $_POST["clave"] ?? "";
 
-    if ($nombreUsuario == "" || $clave == "") {
-        header("Location: index.php?error=1");
-        exit;
-    }
+// Buscar al usuario en la base de datos
+$consulta = $conexion->prepare(
+    "SELECT id_usuario, nombre, usuario, contrasena, rol
+     FROM usuarios
+     WHERE usuario = ?"
+);
 
-    $consulta = $conex->prepare(
-        "SELECT * FROM usuarios WHERE usuario = ?"
-    );
+$consulta->bind_param("s", $usuario);
+$consulta->execute();
 
-    $consulta->execute([$User]);
+$resultado = $consulta->get_result();
 
-    $datos = $consulta->fetch(PDO::FETCH_ASSOC);
-   
-    if ($datos && password_verify($clave, $datos['contrasena'])) {
+// Comprobar si existe el usuario
+if ($fila = $resultado->fetch_assoc()) {
+
+    // Verificar la contraseña
+    if (password_verify($password, $fila["contrasena"])) {
 
         session_regenerate_id(true);
 
-        $_SESSION['id_usuario'] = $datos['id_usuario'];
-        $_SESSION['nombre'] = $datos['nombre'];
-        $_SESSION['rol'] = $datos['rol'];
+        // Guardar los datos en la sesión
+        $_SESSION["id_usuario"] = $fila["id_usuario"];
+        $_SESSION["usuario"] = $fila["usuario"];
+        $_SESSION["nombre"] = $fila["nombre"];
+        $_SESSION["rol"] = $fila["rol"];
 
-        if ($datos['rol'] == 'admin') {
-            header("Location: dashboard.php");
-            exit;
+        // Redirigir según el tipo de usuario
+        if ($fila["rol"] == "admin") {
+            header("Location: adminn.php");
+            exit();
         } else {
-            header("Location: encuesta.php");
-            exit;
+            header("Location: dashboard.php");
+            exit();
         }
 
     } else {
         header("Location: index.php?error=1");
-        exit;
+        exit();
     }
 
 } else {
-    header("Location: index.php");
-    exit;
+    header("Location: index.php?error=1");
+    exit();
 }
+
+$consulta->close();
+$conexion->close();
 ?>
