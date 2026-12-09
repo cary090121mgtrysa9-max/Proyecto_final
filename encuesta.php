@@ -1,13 +1,14 @@
-
 <?php
 session_start();
 require_once("conexion.php");
 
-if (!isset($_SESSION["usuario"])) {
+// Permitir solamente encuestados
+if (!isset($_SESSION["usuario"]) || $_SESSION["rol"] != "encuestado") {
     header("Location: index.php");
     exit();
 }
 
+// Consultar las aplicaciones
 $sql = "SELECT id_aplicacion, nombre FROM aplicaciones
         WHERE nombre IN ('Instagram', 'TikTok', 'Facebook', 'X', 'Telegram', 'Twitch', 'WhatsApp', 'Threads', 'Snapchat', 'LinkedIn')";
 
@@ -24,11 +25,13 @@ while ($fila = $resultado->fetch_assoc()) {
 }
 ?>
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
     <title>Encuesta de uso móvil</title>
 </head>
 <body>
@@ -39,7 +42,7 @@ while ($fila = $resultado->fetch_assoc()) {
     <nav>
         <a href="dashboard.php">Inicio</a>
         <a href="encuesta.php">Encuesta</a>
-        <a href="logout.php">Cerrar sesión</a>
+        <a href="cerrar.php">Cerrar sesión</a>
     </nav>
 </header>
 

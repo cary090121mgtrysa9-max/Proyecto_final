@@ -1,4 +1,5 @@
 <?php
+
 session_start();
 
 // Verificar si el inicio
@@ -17,6 +18,7 @@ $rol = isset($_SESSION["rol"]) ? $_SESSION["rol"] : "usuario";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
     <title>Dashboard - Encuesta Móvil</title>
 </head>
 <body>
