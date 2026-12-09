@@ -38,13 +38,12 @@ if ($fila = $resultado->fetch_assoc()) {
 
         // Redirigir según el tipo de usuario
         if ($fila["rol"] == "admin") {
-            header("Location: adminn.php");
-            exit();
+        header("Location: dashboard.php");
+        exit();
         } else {
-            header("Location: dashboard.php");
-            exit();
+        header("Location: dashboard.php");
+        exit();
         }
-
     } else {
         header("Location: index.php?error=1");
         exit();

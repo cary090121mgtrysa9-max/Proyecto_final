@@ -1,3 +1,4 @@
+
 <?php
 $error = isset($_GET["error"]);
 ?>
@@ -42,6 +43,7 @@ $error = isset($_GET["error"]);
 
                     <div class="input-icono">
                         <ion-icon name="person-outline"></ion-icon>
+
                         <input
                             type="text"
                             id="nombreUsuario"
@@ -57,6 +59,7 @@ $error = isset($_GET["error"]);
 
                     <div class="input-icono">
                         <ion-icon name="lock-closed-outline"></ion-icon>
+
                         <input
                             type="password"
                             id="clave"

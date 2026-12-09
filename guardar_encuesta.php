@@ -73,9 +73,6 @@ if ($error == "") {
     while ($fila = $resultado->fetch_assoc()) {
         $lista_aplicaciones[] = $fila;
     }
-    if (count($lista_aplicaciones) != 10) {
-        $error = "Faltan aplicaciones registradas en la base de datos.";
-    }
 }
 
 // Validar las horas de uso

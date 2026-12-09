@@ -1,123 +1,112 @@
+
 <?php
 session_start();
 require_once("conexion.php");
 
 // Permitir solamente encuestados
-if (!isset($_SESSION["usuario"]) || $_SESSION["rol"] != "encuestado") {
+if (!isset($_SESSION["id_usuario"]) || $_SESSION["rol"] != "encuestado") {
     header("Location: index.php");
     exit();
 }
 
-// Consultar las aplicaciones
-$sql = "SELECT id_aplicacion, nombre FROM aplicaciones
-        WHERE nombre IN ('Instagram', 'TikTok', 'Facebook', 'X', 'Telegram', 'Twitch', 'WhatsApp', 'Threads', 'Snapchat', 'LinkedIn')";
-
+// Consultar las aplicaciones registradas
+$sql = "SELECT id_app, nombre_app FROM aplicaciones ORDER BY nombre_app";
 $resultado = $conexion->query($sql);
-
-if (!$resultado) {
-    die("Error al consultar las aplicaciones.");
-}
-
-$aplicaciones = array();
-
-while ($fila = $resultado->fetch_assoc()) {
-    $aplicaciones[] = $fila;
-}
 ?>
-
 
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta sobre el uso del celular</title>
     <link rel="stylesheet" href="style.css">
-    <title>Encuesta de uso móvil</title>
+    <link rel="stylesheet" href="encuesta.css">
 </head>
 <body>
 
-<header>
-    <h1>Encuesta sobre el uso de dispositivos móviles</h1>
+    <header>
+        <h1>Encuesta sobre el uso del celular</h1>
 
-    <nav>
-        <a href="dashboard.php">Inicio</a>
-        <a href="encuesta.php">Encuesta</a>
-        <a href="cerrar.php">Cerrar sesión</a>
-    </nav>
-</header>
+        <nav>
+            <a href="dashboard.php">Inicio</a>
+            <a href="encuesta.php">Encuesta</a>
+            <a href="cerrar.php">Cerrar sesión</a>
+        </nav>
+    </header>
 
-<main>
+    <div class="contenedor">
 
-    <h2>Datos personales</h2>
+        <p>Responde las siguientes preguntas sobre el uso que le das a tu celular.</p>
 
-    <p>
-        Hola, <?php echo htmlspecialchars($_SESSION["nombre"]); ?>.
-        Contesta las siguientes preguntas.
-    </p>
+        <?php if ($resultado && $resultado->num_rows > 0) { ?>
 
-    <form action="guardar_encuesta.php" method="POST">
+            <form action="guardar_encuesta.php" method="POST">
 
-        <fieldset>
-            <legend>Información general</legend>
+                <h2>Datos personales</h2>
 
-            <label>Edad:</label>
-            <input type="number" name="edad" min="1" max="100" required>
+                <label>Edad:</label>
+                <input type="number" name="edad" min="1" max="100" required>
 
-            <br><br>
+                <label>Sexo:</label>
+                <select name="sexo" required>
+                    <option value="">Selecciona una opción</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Femenino">Femenino</option>
+                    <option value="Otro">Otro</option>
+                    <option value="Prefiero no decirlo">Prefiero no decirlo</option>
+                </select>
 
-            <label>Sexo:</label>
-            <select name="sexo" required>
-                <option value="">Selecciona una opción</option>
-                <option value="Masculino">Masculino</option>
-                <option value="Femenino">Femenino</option>
-            </select>
+                <label>Escolaridad:</label>
+                <select name="escolaridad" required>
+                    <option value="">Selecciona una opción</option>
+                    <option value="Secundaria">Secundaria</option>
+                    <option value="Preparatoria">Preparatoria</option>
+                    <option value="Universidad">Universidad</option>
+                    <option value="Otro">Otro</option>
+                </select>
 
-            <br><br>
+                <h2>Uso de aplicaciones</h2>
 
-            <label>Escolaridad:</label>
-            <select name="escolaridad" required>
-                <option value="">Selecciona tu escolaridad</option>
-                <option value="Sin estudios">Sin estudios</option>
-                <option value="Primaria">Primaria</option>
-                <option value="Secundaria">Secundaria</option>
-                <option value="Preparatoria">Preparatoria</option>
-                <option value="Licenciatura">Licenciatura</option>
-            </select>
-        </fieldset>
+                <p>Indica cuántas horas utilizas cada aplicación al día. Puedes escribir 0 si no la utilizas.</p>
 
-        <fieldset>
-            <legend>Horas de uso por aplicación</legend>
+                <?php while ($app = $resultado->fetch_assoc()) { ?>
 
-            <p>Escribe cuántas horas al día utilizas cada aplicación. Si no la utilizas, escribe 0.</p>
+                    <div class="aplicacion">
 
-            <?php foreach ($aplicaciones as $app) { ?>
+                        <label>
+                            <?php echo htmlspecialchars($app["nombre_app"]); ?>
+                        </label>
 
-                <label>
-                    <?php echo htmlspecialchars($app["nombre"]); ?>:
-                </label>
+                        <input
+                            type="number"
+                            name="horas[<?php echo $app["id_app"]; ?>]"
+                            min="0"
+                            max="24"
+                            step="0.5"
+                            value="0"
+                            required
+                        >
 
-                <input type="number"
-                       name="horas[<?php echo $app["id_aplicacion"]; ?>]"
-                       min="0" max="24" step="0.5"
-                       placeholder="Horas"
-                       required>
+                    </div>
 
-                <br><br>
+                <?php } ?>
 
-            <?php } ?>
+                <button type="submit">Enviar encuesta</button>
 
-        </fieldset>
+            </form>
 
-        <button type="submit">Enviar encuesta</button>
+        <?php } else { ?>
 
-    </form>
+            <p>No hay aplicaciones registradas en el sistema.</p>
 
-</main>
+        <?php } ?>
 
-<footer>
-    <p>Proyecto final - Especialidad de Programación</p>
-    <p>Encuesta sobre el uso de dispositivos móviles</p>
-</footer>
+        <br>
+
+        <a href="dashboard.php">Regresar al inicio</a>
+
+    </div>
 
 </body>
 </html>
