@@ -1,12 +1,4 @@
-
 <?php
-session_start();
-
-// Permitir solamente administradores
-if (!isset($_SESSION["usuario"]) || $_SESSION["rol"] != "admin") {
-    header("Location: index.php");
-    exit();
-}
 require_once "conexion.php";
 
 $nombre = "Administrador";
@@ -15,16 +7,39 @@ $mail = "ProAdmin@gmail.com";
 $pass = password_hash("adminPro1223", PASSWORD_DEFAULT);
 $rol = "admin";
 
+$buscar = $conexion->prepare(
+    "SELECT id_usuario FROM usuarios WHERE usuario = ?"
+);
+
+$buscar->bind_param("s", $user);
+$buscar->execute();
+
+$resultado = $buscar->get_result();
+
+if ($resultado->num_rows > 0) {
+    exit("El administrador ya existe.");
+}
+
 $sql = "INSERT INTO usuarios (nombre, usuario, correo, contrasena, rol)
         VALUES (?, ?, ?, ?, ?)";
 
-try {
-    $consulta = $conex->prepare($sql);
-    $consulta->execute([$nombre, $user, $mail, $pass, $rol]);
+$consulta = $conexion->prepare($sql);
+$consulta->bind_param(
+    "sssss",
+    $nombre,
+    $user,
+    $mail,
+    $pass,
+    $rol
+);
 
-    echo "Administrador creado correctamente";
-
-} catch (PDOException $e) {
-    echo "No se pudo crear el administrador, bro. Puede que ya exisa o algo asi.";
+if ($consulta->execute()) {
+    echo "Administrador creado correctamente.";
+} else {
+    echo "No se pudo crear el administrador.";
 }
+
+$buscar->close();
+$consulta->close();
+$conexion->close();
 ?>
