@@ -148,3 +148,80 @@ function h(string $txt): string {
   <footer>
     <p>CRUD de Aplicaciones</p>
   </footer>
+  <script>
+    // Menú
+    document.getElementById('btnMenu').addEventListener('click', () => {
+      const nav = document.getElementById('navMenu');
+      nav.hidden = !nav.hidden;
+    });
+
+    // Filtro sin recargar
+    const filtroTipo = document.getElementById('filtroTipo');
+    const alertas = document.getElementById('alertas');
+
+    function tarjetasVisibles() {
+      return Array.from(document.querySelectorAll('#galeria .tarjeta-app:not([hidden])'));
+    }
+
+    filtroTipo.addEventListener('change', () => {
+      const val = filtroTipo.value;
+      document.querySelectorAll('.item-app').forEach((el) => {
+        const coincide = val === 'todas' || el.dataset.tipo === val;
+        el.hidden = !coincide;
+      });
+      alertas.innerHTML = tarjetasVisibles().length === 0
+        ? `<p>No hay apps en "${val}".</p>`
+        : '';
+    });
+
+    const modalFoto = document.getElementById('modalFoto');
+    const fotoTitulo = document.getElementById('fotoTitulo');
+    const fotoImg = document.getElementById('fotoImg');
+    const fotoNum = document.getElementById('fotoNum');
+    let idxActual = 0;
+
+    function mostrarFoto(i) {
+      const lista = tarjetasVisibles();
+      if (!lista.length) return;
+      idxActual = ((i % lista.length) + lista.length) % lista.length;
+      const card = lista[idxActual];
+      fotoTitulo.textContent = card.dataset.nombre;
+      fotoImg.src = card.dataset.imagen;
+      fotoNum.textContent = ` ${idxActual + 1} / ${lista.length} `;
+    }
+
+    document.querySelectorAll('.ver-foto').forEach((img) => {
+      img.addEventListener('click', (e) => {
+        const lista = tarjetasVisibles();
+        const card = e.target.closest('.tarjeta-app');
+        idxActual = Math.max(0, lista.indexOf(card));
+        mostrarFoto(idxActual);
+        modalFoto.hidden = false;
+      });
+    });
+
+    document.getElementById('btnPrev').addEventListener('click', () => mostrarFoto(idxActual - 1));
+    document.getElementById('btnNext').addEventListener('click', () => mostrarFoto(idxActual + 1));
+    document.getElementById('cerrarFoto').addEventListener('click', () => { modalFoto.hidden = true; });
+
+    // Confirmar para eliminar
+    const modalBorrar = document.getElementById('modalBorrar');
+    document.querySelectorAll('.btn-borrar').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('idBorrar').value = btn.dataset.id;
+        document.getElementById('textoBorrar').textContent = `¿Eliminar "${btn.dataset.nombre}"?`;
+        modalBorrar.hidden = false;
+      });
+    });
+    document.getElementById('cancelarBorrar').addEventListener('click', () => { modalBorrar.hidden = true; });
+
+    // Cerrar con Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modalFoto.hidden = true;
+        modalBorrar.hidden = true;
+      }
+    });
+  </script>
+</body>
+</html>
