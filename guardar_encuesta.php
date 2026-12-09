@@ -1,171 +1,70 @@
 <?php
 require_once("conexion.php");
 
-// Activar los errores de MySQL para poder detectar problemas
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+// Obtener los datos del formulario
+$edad = $_POST['edad'];
+$sexo = $_POST['sexo'];
+$escolaridad = $_POST['escolaridad'];
 
-// Recibir los datos del formulario
-$edad = isset($_POST["edad"]) ? $_POST["edad"] : "";
-$sexo = isset($_POST["sexo"]) ? $_POST["sexo"] : "";
-$escolaridad = isset($_POST["escolaridad"]) ? $_POST["escolaridad"] : "";
-$horas = isset($_POST["horas"]) ? $_POST["horas"] : array();
-
-$error = "";
-
-// Opciones permitidas
-$sexos = array("Masculino", "Femenino");
-
-$escolaridades = array(
-    "Sin estudios",
-    "Primaria",
-    "Secundaria",
-    "Preparatoria",
-    "Licenciatura"
-);
-
-// Lista de aplicaciones que utiliza la encuesta
-$nombres = array(
-    "Instagram",
-    "TikTok",
-    "Facebook",
-    "X",
-    "Telegram",
-    "Twitch",
-    "WhatsApp",
-    "Threads",
-    "Snapchat",
-    "LinkedIn"
-);
-
-// Comprobar que el formulario se haya enviado
-if ($_SERVER["REQUEST_METHOD"] != "POST") {
-    $error = "No se recibieron datos del formulario.";
+// Validar los datos principales
+if (empty($edad) || empty($sexo) || empty($escolaridad)) {
+    die("Error: Todos los campos son obligatorios.");
 }
 
-// Validar la edad
-else if ($edad == "" || !filter_var($edad, FILTER_VALIDATE_INT) || $edad < 1 || $edad > 100) {
-    $error = "La edad debe ser un número entero entre 1 y 100.";
-}
+// Preparar el registro de la encuesta
+$sql = "INSERT INTO encuestas (edad, sexo, escolaridad)
+        VALUES (?, ?, ?)";
 
-// Validar el sexo
-else if (!in_array($sexo, $sexos)) {
-    $error = "Selecciona un sexo válido.";
-}
+$stmt = $conexion->prepare($sql);
+$stmt->bind_param("iss", $edad, $sexo, $escolaridad);
 
-// Validar la escolaridad
-else if (!in_array($escolaridad, $escolaridades)) {
-    $error = "Selecciona una escolaridad válida.";
-}
+if ($stmt->execute()) {
 
-// Obtener las aplicaciones de la base de datos
-if ($error == "") {
+    // Obtener el ID de la encuesta recién registrada
+    $id_encuesta = $conexion->insert_id;
 
-    $sql = "SELECT id_aplicacion, nombre FROM aplicaciones
-            WHERE nombre IN (
-                'Instagram', 'TikTok', 'Facebook', 'X', 'Telegram',
-                'Twitch', 'WhatsApp', 'Threads', 'Snapchat', 'LinkedIn'
-            )";
+    // Obtener las aplicaciones registradas
+    $sql_apps = "SELECT id_app, nombre_app FROM aplicaciones";
+    $resultado = $conexion->query($sql_apps);
 
-    $resultado = $conexion->query($sql);
+    // Preparar el registro de los detalles
+    $sql_detalle = "INSERT INTO detalle_encuesta
+                    (id_encuesta, id_app, horas_uso)
+                    VALUES (?, ?, ?)";
 
-    $lista_aplicaciones = array();
+    $stmt_detalle = $conexion->prepare($sql_detalle);
 
-    while ($fila = $resultado->fetch_assoc()) {
-        $lista_aplicaciones[] = $fila;
-    }
-}
+    while ($app = $resultado->fetch_assoc()) {
 
-// Validar las horas de uso
-if ($error == "") {
+        $id_app = $app['id_app'];
 
-    foreach ($lista_aplicaciones as $aplicacion) {
+        // Obtener las horas de uso de cada aplicación
+        $nombre_campo = "app_" . $id_app;
 
-        $id = $aplicacion["id_aplicacion"];
+        if (isset($_POST[$nombre_campo])) {
 
-        if (!isset($horas[$id]) || $horas[$id] == "") {
-            $error = "Debes ingresar las horas de todas las aplicaciones.";
-            break;
-        }
+            $horas = $_POST[$nombre_campo];
 
-        if (!is_numeric($horas[$id]) ||
-            $horas[$id] < 0 || $horas[$id] > 24) {
+            if ($horas >= 0) {
 
-            $error = "Las horas deben estar entre 0 y 24.";
-            break;
+                $stmt_detalle->bind_param(
+                    "iid",
+                    $id_encuesta,
+                    $id_app,
+                    $horas
+                );
+
+                $stmt_detalle->execute();
+            }
         }
     }
-}
 
-// Guardar los datos si no existen errores
-if ($error == "") {
-
-    try {
-
-        // Iniciar una transacción
-        $conexion->begin_transaction();
-
-        // Guardar los datos personales
-        $consulta = $conexion->prepare(
-            "INSERT INTO encuestas (edad, sexo, escolaridad)
-            VALUES (?, ?, ?)"
-        );
-
-        $consulta->bind_param("iss", $edad, $sexo, $escolaridad);
-        $consulta->execute();
-
-        // Obtener el ID de la encuesta
-        $id_encuesta = $conexion->insert_id;
-
-        // Preparar el registro de las horas
-        $detalle = $conexion->prepare(
-            "INSERT INTO detalle_encuesta
-            (id_encuesta, id_aplicacion, horas_uso)
-            VALUES (?, ?, ?)"
-        );
-
-        // Guardar las horas de cada aplicación
-        foreach ($lista_aplicaciones as $aplicacion) {
-
-            $id_aplicacion = $aplicacion["id_aplicacion"];
-            $horas_uso = $horas[$id_aplicacion];
-
-            $detalle->bind_param(
-                "iid",
-                $id_encuesta,
-                $id_aplicacion,
-                $horas_uso
-            );
-
-            $detalle->execute();
-        }
-
-        // Confirmar los registros
-        $conexion->commit();
-
-        echo "<h2>¡Encuesta guardada correctamente!</h2>";
-        echo "<p>Gracias por participar.</p>";
-        echo '<a href="encuesta.php">Responder otra encuesta</a>';
-
-        $consulta->close();
-        $detalle->close();
-
-    } catch (Throwable $e) {
-
-        // Cancelar los cambios si ocurre algún error, por si acaso
-        $conexion->rollback();
-
-        echo "<h2>Error al guardar la encuesta</h2>";
-        echo "<p>No fue posible guardar tus respuestas.</p>";
-        echo '<a href="encuesta.php">Intentar nuevamente</a>';
-    }
+    echo "<script>
+        alert('Encuesta guardada correctamente');
+        window.location.href='encuesta.php';
+    </script>";
 
 } else {
-
-    // Mostrar el mensaje de error si esta mal en allgo
-    echo "<h2>Error en la encuesta</h2>";
-    echo "<p>" . htmlspecialchars($error) . "</p>";
-    echo '<a href="encuesta.php">Regresar</a>';
+    echo "Error al guardar la encuesta: " . $stmt->error;
 }
-
-$conexion->close();
 ?>
