@@ -8,6 +8,7 @@
 
     <h1>Encuesta sobre el uso de dispositivos móviles</h1>
     <h2>Iniciar sesión</h2>
+    <p>¿No tienes cuenta? <a href="registro.php">Regístrate aquí</a></p>
 
     <form action="validar.php" method="POST">
 

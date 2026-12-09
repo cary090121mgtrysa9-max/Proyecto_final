@@ -3,10 +3,11 @@ session_start();
 require_once 'conexion.php';
 
 // Solo permitir administrador
-if (!isset($_SESSION['usuario_id']) || ($_SESSION['rol'] ?? '') !== 'administrador') {
+if (!isset($_SESSION['id_usuario']) || ($_SESSION['rol'] ?? '') !== 'admin') {
     header('Location: index.php');
     exit;
-}
+}t;
+
 
 $error = '';
 $nombreApp = '';

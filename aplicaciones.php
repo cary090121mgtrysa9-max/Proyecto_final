@@ -1,6 +1,7 @@
 // holaaa
 <?php
 session_start();
+require_once("conexion.php");
 
 if (!isset($_SESSION["usuario"]) || $_SESSION["rol"] != "admin") {
     header("Location: index.php");
