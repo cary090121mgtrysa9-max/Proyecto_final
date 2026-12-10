@@ -104,6 +104,16 @@ $resultado = $conexion->query($sql);
 
         <br>
 
+        <div id="imagen"></div>
+
+        <script>
+            var entiendas = new Image();
+            entiendas.src = "images/paragent iendas.jpg";
+            entiendas.width = 150;
+
+            document.getElementById("imagen").appendChild(entiendas);
+        </script>
+        
         <a href="dashboard.php">Regresar al inicio</a>
 
     </div>

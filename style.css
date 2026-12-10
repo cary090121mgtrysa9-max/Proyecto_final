@@ -7,7 +7,7 @@
 
 body {
     min-height: 100vh;
-    font-family: Arial, sans-serif;
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
     background: linear-gradient(135deg, #dce8f5, #c9c5f5, #e7dafa);
     display: flex;
     flex-direction: column;
@@ -158,4 +158,14 @@ footer {
     .login {
         padding: 30px 22px;
     }
+}
+
+#imagen {
+    text-align: center;
+    margin: 15px;
+}
+
+#imagen img {
+    max-width: 100%;
+    height: auto;
 }

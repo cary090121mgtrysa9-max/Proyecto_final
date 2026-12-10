@@ -83,6 +83,15 @@ $error = isset($_GET["error"]);
             </p>
 
         </section>
+                <div id="imagen"></div>
+
+        <script>
+            var like = new Image();
+            like.src = "images/like.jpg";
+            like.width = 150;
+
+            document.getElementById("imagen").appendChild(like);
+        </script>
 
     </main>
 

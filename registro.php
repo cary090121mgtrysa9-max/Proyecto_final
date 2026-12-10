@@ -119,6 +119,15 @@ $conexion->close();
         <br><br>
 
         <button type="submit">Registrarme</button>
+        <div id="imagen"></div>
+
+        <script>
+            var vea = new Image();
+            vea.src = "images/veA.jpeg";
+            vea.width = 150;
+
+            document.getElementById("imagen").appendChild(vea);
+        </script>
 
     </form>
 
