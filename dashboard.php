@@ -1,33 +1,16 @@
-
 <?php
 
 session_start();
-require_once("conexion.php");
 
-// Verificar que el usuario haya iniciado sesión
-if (!isset($_SESSION["id_usuario"])) {
-    header("Location: index.php");
+// Verificar si el inicio
+if (!isset($_SESSION["usuario"])) {
+    header("Location: login.php");
     exit();
 }
 
 // Obtener los datos del usuario
-$nombre = $_SESSION["nombre"];
-$usuario = $_SESSION["usuario"];
-$rol = $_SESSION["rol"];
-
-// Consultar información general
-$totalUsuarios = $conexion->query(
-    "SELECT COUNT(*) AS total FROM usuarios"
-)->fetch_assoc()["total"];
-
-$totalApps = $conexion->query(
-    "SELECT COUNT(*) AS total FROM aplicaciones"
-)->fetch_assoc()["total"];
-
-$totalEncuestas = $conexion->query(
-    "SELECT COUNT(*) AS total FROM encuestas"
-)->fetch_assoc()["total"];
-
+$nombre = isset($_SESSION["nombre"]) ? $_SESSION["nombre"] : $_SESSION["usuario"];
+$rol = isset($_SESSION["rol"]) ? $_SESSION["rol"] : "usuario";
 ?>
 
 <!DOCTYPE html>
@@ -35,113 +18,148 @@ $totalEncuestas = $conexion->query(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<<<<<<< HEAD
-    <title>Panel principal</title>
-    <link rel="stylesheet" href="dashboard.css">
-=======
     <link rel="stylesheet" href="style.css">
     <title>Dashboard - Encuesta Móvil</title>
->>>>>>> origin/main
 </head>
 <body>
 
+    <!--Encabezado principal-->
     <header>
-        <h1>Panel principal</h1>
+        <h1>Encuesta sobre el uso de dispositivos móviles</h1>
 
-        <p>
-            Bienvenido,
-            <?php echo htmlspecialchars($nombre); ?>
-        </p>
+        <!--Botón agregado para mostrar u ocultar el menú-->
+        <button type="button" id="menuBoton">Menú ☰</button>
 
-        <p>
-            Usuario: <?php echo htmlspecialchars($usuario); ?>
-        </p>
+        <!--Menú de navegación-->
+        <nav id="menu">
+            <ul>
+                <li><a href="dashboard.php">Inicio</a></li>
 
-        <p>
-            Tipo de usuario: <?php echo htmlspecialchars($rol); ?>
-        </p>
+                <?php if ($rol == "admin") { ?>
+
+                    <!--Estas opciones solamente aparecen para el admin-->
+                    <li><a href="aplicaciones.php">Aplicaciones</a></li>
+                    <li><a href="reportes.php">Reportes</a></li>
+                    <li><a href="usuarios.php">Usuarios</a></li>
+
+                <?php } else { ?>
+
+                    <!--El usuario solo puede realizar la encuesta-->
+                    <li><a href="encuesta.php">Realizar encuesta</a></li>
+
+                <?php } ?>
+
+                <li><a href="logout.php">Cerrar sesión</a></li>
+            </ul>
+        </nav>
     </header>
-
-    <nav>
-
-        <a href="dashboard.php">Inicio</a>
-
-        <?php if ($rol == "admin") { ?>
-
-            <a href="aplicaciones.php">Aplicaciones</a>
-            <a href="reportes.php">Reportes</a>
-
-        <?php } else { ?>
-
-            <a href="encuesta.php">Realizar encuesta</a>
-
-        <?php } ?>
-
-        <a href="cerrar.php">Cerrar sesión</a>
-
-    </nav>
-
     <main>
-
-        <h2>Información general del sistema</h2>
-
-        <p>
-            Este sistema permite registrar y consultar información
-            sobre el uso de aplicaciones en los teléfonos celulares.
-        </p>
-
-        <?php if ($rol == "admin") { ?>
-
-            <section class="estadisticas">
-
-                <div class="tarjeta">
-                    <h3>Usuarios registrados</h3>
-                    <p><?php echo $totalUsuarios; ?></p>
-                </div>
-
-                <div class="tarjeta">
-                    <h3>Aplicaciones registradas</h3>
-                    <p><?php echo $totalApps; ?></p>
-                </div>
-
-                <div class="tarjeta">
-                    <h3>Encuestas realizadas</h3>
-                    <p><?php echo $totalEncuestas; ?></p>
-                </div>
-
-            </section>
-
-            <h2>Administración</h2>
+        <!--LLegada de los usuarios-->
+        <section>
+            <h2>Bienvenido, <?php echo htmlspecialchars($nombre); ?></h2>
 
             <p>
-                Desde este panel puedes administrar las aplicaciones
-                y consultar los reportes del sistema.
+                Este es el panel principal del sistema de encuesta
+                sobre el uso de dispositivos móviles.
             </p>
-
-            <a href="aplicaciones.php">Administrar aplicaciones</a>
-
-            <br><br>
-
-            <a href="reportes.php">Consultar reportes</a>
-
-        <?php } else { ?>
-
-            <h2>Encuesta sobre el uso del celular</h2>
 
             <p>
-                Participa respondiendo la encuesta para conocer
-                cuánto tiempo se utiliza cada aplicación.
+                Tipo de usuario:
+                <?php echo htmlspecialchars($rol); ?>
             </p>
+        </section>
+        <section>
+            <h2>Sistema</h2>
 
-            <a href="encuesta.php">Contestar encuesta</a>
+            <article>
+                <h3>Aplicaciones</h3>
+                <p>
+                    Consulta las aplicaciones registradas en el sistema.
+                </p>
 
-        <?php } ?>
+                <?php if ($rol == "admin") { ?>
+                    <a href="aplicaciones.php">Administrar aplicaciones</a>
+                <?php } ?>
+            </article>
+
+            <article>
+                <h3>Reportes</h3>
+                <p>
+                    Consulta información sobre el tiempo de uso
+                    de los dispositivos móviles.
+                </p>
+
+                <?php if ($rol == "admin") { ?>
+                    <a href="reportes.php">Ver reportes</a>
+                <?php } ?>
+            </article>
+
+            <article>
+                <h3>Encuesta</h3>
+                <p>
+                    Registra información sobre el tiempo que utilizas
+                    tus aplicaciones.
+                </p>
+
+                <a href="encuesta.php">Ir a la encuesta</a>
+            </article>
+
+        </section>
+
+        <!-- Información general del proyecto -->
+        <section>
+            <h2>Acerca del sistema</h2>
+
+            <p>
+                Este sistema tiene como objetivo recopilar información
+                sobre el uso de dispositivos móviles, identificar las
+                aplicaciones más utilizadas y conocer el tiempo que
+                las personas dedican a ellas.
+            </p>
+            <div id="imagen"></div>
+            <script>
+                var presentacion = new Image();
+                presentacion.src = "images/presentacion.jpeg";
+                presentacion.width = 180;
+
+                document.getElementById("imagen").appendChild(presentacion);
+            </script>
+        </section>
 
     </main>
 
     <footer>
-        <p>Sistema de encuesta sobre el uso del celular</p>
+        <p>Proyecto final - Especialidad de Programación</p>
+        <p>Quinto semestre</p>
     </footer>
+    <!--Codigo para pie de pagina arriba-->
+    <script>
+        // Se agregó una función para abrir y cerrar el menú.
+        const menuBoton = document.getElementById("menuBoton");
+        const menu = document.getElementById("menu");
+
+        menuBoton.addEventListener("click", function() {
+
+            // Se revisa si el menú está visible.
+            if (menu.hidden == true) {
+                menu.hidden = false;
+            } else {
+                menu.hidden = true;
+            }
+
+        });
+
+        // Resaltar el enlace
+        const enlaces = document.querySelectorAll("nav a");
+
+        enlaces.forEach(function(enlace) {
+
+            if (enlace.href == window.location.href) {
+                enlace.setAttribute("aria-current", "page");
+            }
+
+        });
+    </script>
 
 </body>
 </html>
