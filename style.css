@@ -7,7 +7,11 @@
 
 body {
     min-height: 100vh;
+<<<<<<< HEAD
     font-family:'Arial Narrow Bold', sans-serif;
+=======
+    font-family: 'Arial Narrow Bold', sans-serif;
+>>>>>>> c6ff779c044c3d4b41082ec3c562d96fc060564a
     background: linear-gradient(135deg, #dce8f5, #c9c5f5, #e7dafa);
     display: flex;
     flex-direction: column;

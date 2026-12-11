@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once("conexion.php");
@@ -37,7 +36,20 @@ $resultado = $conexion->query($sql);
 
     <div class="contenedor">
 
-        <p>Responde las siguientes preguntas sobre el uso que le das a tu celular.</p>
+        <section class="intro-encuesta">
+            <h2>¿Por qué medimos el uso del celular?</h2>
+            <p>
+                El teléfono mezcla estudio, trabajo, mensajes y descanso en el mismo lugar, así que es fácil
+                perder la noción del tiempo real frente a la pantalla. Varias entradas cortas al día suman más
+                de lo que parece.
+            </p>
+            <p>
+                No hay respuestas buenas ni malas: cruzar tus datos básicos con las horas por aplicación ayuda
+                a ver qué apps concentran la atención según edad y escolaridad. Usa un promedio de un día
+                normal (por ejemplo, <strong>0.5</strong> para media hora) y recuerda que es una estimación,
+                no el conteo exacto de Android o iOS.
+            </p>
+        </section>
 
         <?php if ($resultado && $resultado->num_rows > 0) { ?>
 
