@@ -7,7 +7,7 @@
 
 body {
     min-height: 100vh;
-    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-family:'Arial Narrow Bold', sans-serif;
     background: linear-gradient(135deg, #dce8f5, #c9c5f5, #e7dafa);
     display: flex;
     flex-direction: column;
@@ -168,4 +168,184 @@ footer {
 #imagen img {
     max-width: 100%;
     height: auto;
+}
+
+.contenedor {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px;
+}
+
+.informacion {
+    width: 60%;
+}
+
+.informacion h1 {
+    color: rgb(118, 22, 133);
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.informacion p {
+    color: rgb(100, 80, 110);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 15px;
+    text-align: justify;
+}
+
+.informacion h3 {
+    color: rgb(132, 43, 154);
+    margin: 20px 0;
+}
+
+.mySwiper-1 {
+    width: 100%;
+    height: 220px;
+    margin-top: 25px;
+}
+
+.mySwiper-1 .swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mySwiper-1 img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.mySwiper-1 .swiper-button-next,
+.mySwiper-1 .swiper-button-prev {
+    color: rgb(132, 43, 154);
+}
+
+.mySwiper-1 .swiper-pagination-bullet {
+    background-color: rgb(145, 68, 148);
+}
+
+.login {
+    width: 40%;
+}
+
+@media(max-width: 850px) {
+    .contenedor {
+        flex-direction: column;
+    }
+
+    .informacion,
+    .login {
+        width: 100%;
+    }
+}
+
+.contenedor {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 35px;
+    width: 90%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+.informacion {
+    width: 58%;
+}
+
+.informacion h1 {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.informacion p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+
+.informacion h3 {
+    font-size: 17px;
+    margin: 12px 0;
+}
+
+.mySwiper-1 {
+    width: 100%;
+    height: 220px;
+    margin-top: 15px;
+}
+
+.mySwiper-1 .swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mySwiper-1 img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.login {
+    width: 38%;
+    max-width: 420px;
+}
+
+@media (max-width: 800px) {
+    .contenedor {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .informacion,
+    .login {
+        width: 100%;
+        max-width: 550px;
+    }
+}
+.mySwiper-1 {
+    width: 100%;
+    max-width: 480px;
+    height: 280px;
+    margin: 20px auto;
+    overflow: hidden;
+    position: relative;
+}
+
+.mySwiper-1 .swiper-wrapper {
+    height: 240px;
+}
+
+.mySwiper-1 .swiper-slide {
+    width: 100%;
+    height: 240px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mySwiper-1 .swiper-slide img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.mySwiper-1 .swiper-button-next,
+.mySwiper-1 .swiper-button-prev {
+    color: #914494;
+}
+
+.mySwiper-1 .swiper-pagination {
+    bottom: 0;
 }
