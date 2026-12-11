@@ -7,7 +7,7 @@
 
 body {
     min-height: 100vh;
-    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-family: 'Arial Narrow Bold', sans-serif;
     background: linear-gradient(135deg, #dce8f5, #c9c5f5, #e7dafa);
     display: flex;
     flex-direction: column;
